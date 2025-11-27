@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Responsive Landing — Interactive Nav</title>
+
+  <!-- Google font (optional, works with internet) -->
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;500;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg: #1f2330;
+      --nav-bg: rgba(0,0,0,0.12);
+      --nav-bg-scrolled: rgba(255,255,255,0.06);
+      --accent: #ff4d4f;
+      --text: #f5f7fa;
+      --muted: #b9c0c8;
+      --glass: rgba(255,255,255,0.03);
+      --height-nav: 68px;
+      --transition: 240ms cubic-bezier(.2,.9,.3,1);
+    }
+
+    *{box-sizing:border-box}
+    html {scroll-behavior:smooth;}
+    body{
+      margin:0;
+      font-family: "Montserrat", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: linear-gradient(180deg,#2a2b36 0%, #1f2129 100%);
+      color:var(--text);
+      min-height:200vh;
+    }
+
+    /* Fixed header / nav */
+    header.nav{
+      position:fixed;
+      left:0;right:0;
+      top:0;
+      height:var(--height-nav);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:10px 28px;
+      z-index:1000;
+      background:transparent;
+      transition: background var(--transition), backdrop-filter var(--transition), box-shadow var(--transition);
+      -webkit-backdrop-filter: blur(4px);
+      backdrop-filter: blur(4px);
+    }
+    header.nav.scrolled{
+      background: linear-gradient(180deg, rgba(20,22,28,0.8), rgba(20,22,28,0.65));
+      box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+    }
+
+    /* Brand */
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      color:var(--text);
+      text-decoration:none;
+    }
+    .logo{
+      width:44px;
+      height:44px;
+      border-radius:8px;
+      background:linear-gradient(135deg,#5dd6c6,#5da8ff);
+      display:flex;align-items:center;justify-content:center;
+      font-weight:700;color:#072028;
+      box-shadow:0 4px 12px rgba(0,0,0,0.4);
+      flex-shrink:0;
+    }
+    .brand .title{font-weight:700;letter-spacing:0.6px}
+
+    /* Nav links */
+    nav.desktop{
+      display:flex;
+      gap:20px;
+      align-items:center;
+    }
+    .nav-link{
+      color:var(--muted);
+      text-decoration:none;
+      padding:8px 10px;
+      border-radius:8px;
+      font-weight:500;
+      transition: color var(--transition), transform var(--transition), background var(--transition);
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+    }
+
+    /* hover */
+    .nav-link:hover{
+      color:var(--text);
+      transform:translateY(-3px);
+      background:var(--glass);
+      box-shadow:0 4px 10px rgba(0,0,0,0.35);
+    }
+
+    /* active (highlighted) */
+    .nav-link.active{
+      color:var(--accent);
+      background: linear-gradient(90deg, rgba(255,77,79,0.08), rgba(255,77,79,0.02));
+      box-shadow: inset 0 0 0 1px rgba(255,77,79,0.06);
+    }
+
+    /* When header has scrolled, make links lighter */
+    header.nav.scrolled .nav-link{ color:var(--muted); }
+    header.nav.scrolled .nav-link.active{ color: #ffd1d2; }
+
+    /* CTA */
+    .cta{
+      padding:8px 14px;
+      background:transparent;
+      border:1px solid rgba(255,255,255,0.06);
+      border-radius:10px;
+      color:var(--text);
+      font-weight:600;
+      text-decoration:none;
+      transition: background var(--transition), transform var(--transition);
+    }
+    .cta:hover{ transform:translateY(-3px); background:rgba(255,255,255,0.02) }
+
+    /* Mobile hamburger */
+    .hamburger{
+      width:42px;height:42px;border-radius:10px;
+      display:none;align-items:center;justify-content:center;
+      border:1px solid rgba(255,255,255,0.03);
+      background:transparent; cursor:pointer;
+    }
+
+    /* Mobile drawer */
+    .mobile-drawer{
+      position:fixed;
+      top:var(--height-nav);
+      right:0;
+      width:280px;
+      height:calc(100vh - var(--height-nav));
+      background: linear-gradient(180deg, rgba(12,14,18,0.98), rgba(14,16,20,0.96));
+      padding:20px;
+      transform:translateX(110%);
+      transition:transform 320ms cubic-bezier(.2,.9,.3,1);
+      box-shadow: -12px 0 36px rgba(0,0,0,0.6);
+      z-index:999;
+    }
+    .mobile-drawer.open{ transform:translateX(0); }
+    .mobile-drawer a{ display:block;margin:10px 0;padding:10px;border-radius:8px;color:var(--muted);text-decoration:none; }
+    .mobile-drawer a:hover{ color:var(--text); background:var(--glass); }
+
+    /* Page layout / sections */
+    .hero{
+      height:100vh;
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      align-items:center;
+      padding:calc(var(--height-nav) + 40px) 8%;
+      gap:36px;
+    }
+
+    .hero-left{
+      color:var(--text);
+    }
+    .eyebrow{
+      display:inline-block;
+      padding:8px 14px;
+      border:1px solid rgba(255,255,255,0.06);
+      border-radius:6px;
+      font-weight:700;
+      letter-spacing:1px;
+      margin-bottom:20px;
+      background:transparent;
+    }
+    h1{ font-size:64px; margin:0 0 20px 0; line-height:0.95; letter-spacing:1.6px;}
+    p.lead{ font-size:20px; color:var(--muted); max-width:540px; }
+
+    /* sample sections */
+    section{
+      padding:90px 8%;
+      border-top:1px solid rgba(255,255,255,0.02);
+      background:linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,0));
+    }
+    .section-title{ font-size:28px; margin:0 0 14px 0; color:var(--text); }
+    .section-body{ color:var(--muted); max-width:900px; line-height:1.6; }
+
+    /* small screens */
+    @media (max-width:900px){
+      .hero{ grid-template-columns: 1fr; padding:calc(var(--height-nav) + 20px) 6%;}
+      h1{ font-size:44px; }
+      nav.desktop{ display:none; }
+      .hamburger{ display:flex; }
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- fixed header -->
+  <header class="nav" id="siteHeader" role="banner" aria-label="Main navigation">
+    <a href="#home" class="brand" aria-label="Home — Brand">
+      <div class="logo">R</div>
+      <div class="title">RESPONSIVE</div>
+    </a>
+
+    <nav class="desktop" role="navigation" aria-label="Primary">
+      <a class="nav-link" href="#home" data-target="home">Home</a>
+      <a class="nav-link" href="#features" data-target="features">Features</a>
+      <a class="nav-link" href="#pricing" data-target="pricing">Pricing</a>
+      <a class="nav-link" href="#contact" data-target="contact">Contact</a>
+      <a class="cta" href="#signup">Sign up</a>
+    </nav>
+
+    <button class="hamburger" id="hamburger" aria-label="Open menu" aria-controls="mobileDrawer" aria-expanded="false">
+      <!-- simple icon -->
+      <svg width="18" height="14" viewBox="0 0 18 14" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <rect width="18" height="2" rx="1" fill="white" opacity="0.9"></rect>
+        <rect y="6" width="18" height="2" rx="1" fill="white" opacity="0.9"></rect>
+        <rect y="12" width="18" height="2" rx="1" fill="white" opacity="0.9"></rect>
+      </svg>
+    </button>
+
+    <aside class="mobile-drawer" id="mobileDrawer" role="dialog" aria-label="Mobile menu" aria-hidden="true">
+      <a href="#home">Home</a>
+      <a href="#features">Features</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#contact">Contact</a>
+      <a href="#signup" style="margin-top:12px; display:inline-block; padding:10px 14px; background:var(--glass); color:var(--text); border-radius:8px;">Sign up</a>
+    </aside>
+  </header>
+
+  <!-- Hero section -->
+  <main>
+    <section id="home" class="hero" tabindex="-1">
+      <div class="hero-left">
+        <div class="eyebrow">TASK 01</div>
+        <h1>Responsive<br>Landing Page</h1>
+        <p class="lead">
+          Create an interactive navigation menu that changes color or style when scrolled
+          or when hovering over a menu item. The nav is fixed and visible on all pages.
+        </p>
+      </div>
+      <div class="hero-right" aria-hidden="true" style="text-align:left;">
+        <!-- decorative area — could be image or illustration -->
+        <div style="height:360px;border-radius:14px;background:linear-gradient(180deg, rgba(93,214,198,0.06), rgba(93,168,255,0.04)); display:flex; align-items:center; justify-content:center;">
+          <div style="color:var(--muted); font-weight:600; max-width:400px; text-align:center;">
+            Hover the nav links, or scroll to see the header style change. On mobile use the hamburger.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features">
+      <h2 class="section-title">Features</h2>
+      <div class="section-body">
+        <p>Nicely animated hover states, an "scrolled" appearance for the header, and an active link that follows the current section using IntersectionObserver. Smooth scrolling is enabled and the navigation remains accessible and keyboard-focusable.</p>
+      </div>
+    </section>
+
+    <section id="pricing">
+      <h2 class="section-title">Pricing</h2>
+      <div class="section-body">
+        <p>Placeholder pricing info — the nav will highlight this section if scrolled into view.</p>
+      </div>
+    </section>
+
+    <section id="contact">
+      <h2 class="section-title">Contact</h2>
+      <div class="section-body">
+        <p>Contact details or a simple form would go here. The nav remains visible and interactive.</p>
+      </div>
+    </section>
+
+    <section id="signup" style="padding-bottom:160px;">
+      <h2 class="section-title">Sign up</h2>
+      <div class="section-body">
+        <p>Call to action area.</p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /* ---- header background change on scroll ---- */
+    const header = document.getElementById('siteHeader');
+    const scrolledClass = 'scrolled';
+    const threshold = 40; // px scrolled before applying style
+
+    function onScroll() {
+      if (window.scrollY > threshold) header.classList.add(scrolledClass);
+      else header.classList.remove(scrolledClass);
+    }
+    window.addEventListener('scroll', onScroll, {passive:true});
+    onScroll();
+
+    /* ---- mobile drawer toggle ---- */
+    const hamburger = document.getElementById('hamburger');
+    const drawer = document.getElementById('mobileDrawer');
+
+    function setDrawer(open) {
+      drawer.classList.toggle('open', open);
+      hamburger.setAttribute('aria-expanded', String(open));
+      drawer.setAttribute('aria-hidden', String(!open));
+    }
+    hamburger.addEventListener('click', () => {
+      setDrawer(!drawer.classList.contains('open'));
+    });
+    // close drawer on link click
+    drawer.addEventListener('click', (e) => {
+      if (e.target.tagName === 'A') setDrawer(false);
+    });
+
+    // close on Escape
+    window.addEventListener('keydown', (e) => { if (e.key === 'Escape') setDrawer(false); });
+
+    /* ---- active link tracking with IntersectionObserver ---- */
+    const links = document.querySelectorAll('.nav-link');
+    const sections = Array.from(document.querySelectorAll('main section[id]'));
+
+    // map section id to nav link
+    const idToLink = {};
+    links.forEach(l => { const id = l.getAttribute('data-target'); if(id) idToLink[id] = l; });
+
+    // IntersectionObserver options: consider a section active when 40% visible
+    const obsOptions = { root: null, rootMargin: '0px', threshold: [0.4, 0.6] };
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        const id = entry.target.id;
+        const link = idToLink[id];
+        if(!link) return;
+        if (entry.isIntersecting) {
+          // remove active from others, add to this
+          links.forEach(a => a.classList.remove('active'));
+          link.classList.add('active');
+        } else {
+          // if leaving, remove active (but IntersectionObserver with multiple thresholds handles switching)
+          // (we do nothing else here)
+        }
+      });
+    }, obsOptions);
+
+    sections.forEach(s => observer.observe(s));
+
+    /* ---- make nav links focus-visible and keyboard-friendly ---- */
+    links.forEach(a => {
+      a.addEventListener('click', (e) => {
+        // close mobile drawer when link clicked
+        setDrawer(false);
+      });
+      a.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          a.click();
+        }
+      });
+    });
+
+    /* ---- optional: highlight header when landing via hash links ---- */
+    // if URL has a hash on load, ensure header is in scrolled state (improves contrast for anchored pages)
+    if (location.hash) header.classList.add(scrolledClass);
+
+    /* ---- graceful fallback note:
+       IntersectionObserver is supported in modern browsers. If older browser must be supported,
+       consider polyfill or fallback logic to compute active link on scroll (document.elementFromPoint).
+    ---- */
+  </script>
+</body>
+</html>
